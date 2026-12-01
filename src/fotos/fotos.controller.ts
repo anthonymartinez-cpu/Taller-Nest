@@ -49,10 +49,12 @@ export class FotosController {
   // /api/fotos?min=3&max=5&1=foto&page=1&limit=5
   @Get()
   findAll(
-    @Query('min',new DefaultValuePipe(0), ParseFloatPipe) min: number,
-    @Query('max',new DefaultValuePipe(5), ParseFloatPipe) max: number,
+    @Query('min', new DefaultValuePipe(0), ParseFloatPipe) min: number,
+    @Query('max', new DefaultValuePipe(5), ParseFloatPipe) max: number,
     @Query('q') q: string | undefined,
-    @Query('page', new DefaultValuePipe(10),ParseIntPipe) page: number,
+    @Query('etiqueta') etiqueta: string | undefined,
+    @Query('orden') orden: 'asc' | 'desc' | undefined,
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
 ){
   return this.fotosService.findAll({ min, max, q, page, limit});

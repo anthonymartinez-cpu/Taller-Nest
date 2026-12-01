@@ -4,11 +4,13 @@ import { Between, ILike, Repository } from 'typeorm';
 import { Foto } from './entities/foto.entity.js';
 
 export interface FiltroFotos {
-  min?: number;
-  max?: number;
+  min: number;
+  max: number;
   q?: string;
-  page?: number;
-  limit?: number;
+  etiqueta?: string;
+  orden?: 'asc' | 'desc';
+  page: number;
+  limit: number;
 }
 
 @Injectable()
@@ -18,18 +20,27 @@ export class FotosService {
     private readonly fotosRepo: Repository<Foto>,
   ) {}
 
-  async findAll({ min = 0, max = 5, q, page = 1, limit = 10 }: FiltroFotos = {}) {
+  async findAll({ min, max, q, etiqueta, orden, page, limit }: FiltroFotos) {
+    const direccionOrden = orden === 'desc' ? 'DESC' : 'ASC';
+
     const [data, total] = await this.fotosRepo.findAndCount({
       where: {
         calificacion: Between(min, max),
         ...(q && { titulo: ILike(`%${q}%`) }),
+        ...(etiqueta && { etiquetas: { texto: etiqueta } }),
       },
-      relations: { album: true, etiquetas: true },
-      order: { id: 'ASC' },
-      take: limit,
+      relations: {
+        album: true,
+        etiquetas: true,
+      },
+      order: {
+        calificacion: direccionOrden,
+        id: 'ASC',
+      },
       skip: (page - 1) * limit,
+      take: limit,
     });
-    return { data, total };
+    return { data, total, page, limit };
   }
 
   async findOne(id: number): Promise<Foto> {
