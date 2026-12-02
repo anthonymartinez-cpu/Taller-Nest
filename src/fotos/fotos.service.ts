@@ -2,6 +2,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, ILike, Repository } from 'typeorm';
 import { Foto } from './entities/foto.entity.js';
+import { CreateFotoDto } from './dto/create-foto.dto.js';
+import { Etiqueta } from './entities/etiqueta.entity.js'; // ajusta la ruta si tu carpeta tiene otro nombre
+import {In} from 'typeorm';
+import { UpdateFotoDto } from './dto/update-foto.dto.js';
 
 export interface FiltroFotos {
   min: number;
@@ -18,7 +22,44 @@ export class FotosService {
   constructor(
     @InjectRepository(Foto)
     private readonly fotosRepo: Repository<Foto>,
+    @InjectRepository(Etiqueta)
+    private readonly etiquetasRepo: Repository<Etiqueta>,
   ) {}
+
+  async create({ albumId, etiquetas, ...datos }: CreateFotoDto) {
+    const etiquetasResueltas = await this.buscarOCrearEtiquetas(etiquetas);
+
+    const foto = this.fotosRepo.create({
+      ...datos,
+      album: albumId ? ({ id: albumId } as Foto['album']) : null,
+      etiquetas: etiquetasResueltas,
+    });
+
+    const guardada = await this.fotosRepo.save(foto);
+    return this.findOne(guardada.id);
+  }
+
+  private async buscarOCrearEtiquetas(textos: string[] = []): Promise<Etiqueta[]> {
+    const limpios = [
+      ...new Set(
+        textos
+          .map((t) => t.trim().toLowerCase())
+          .filter((t) => t.length > 0),
+      ),
+    ];
+
+    if (limpios.length === 0) {
+      return [];
+    }
+
+    const existentes = await this.etiquetasRepo.findBy({ texto: In(limpios) });
+    const nuevas = limpios
+      .filter((texto) => !existentes.some((e) => e.texto === texto))
+      .map((texto) => this.etiquetasRepo.create({ texto }));
+
+    const creadas = nuevas.length > 0 ? await this.etiquetasRepo.save(nuevas) : [];
+    return [...existentes, ...creadas];
+  }
 
   async findAll({ min, max, q, etiqueta, orden, page, limit }: FiltroFotos) {
     const direccionOrden = orden === 'desc' ? 'DESC' : 'ASC';
@@ -52,15 +93,21 @@ export class FotosService {
     return foto;
   }
 
-  create(datos: Partial<Foto>): Promise<Foto> {
-    const foto = this.fotosRepo.create(datos);
-    return this.fotosRepo.save(foto);
-  }
-
-  async update(id: number, datos: Partial<Foto>): Promise<Foto> {
+ async update(id: number, { albumId, etiquetas, ...datos }: UpdateFotoDto) {
     const foto = await this.findOne(id);
+
     Object.assign(foto, datos);
-    return this.fotosRepo.save(foto);
+
+    if (albumId !== undefined) {
+      foto.album = albumId ? ({ id: albumId } as Foto['album']) : null;
+    }
+
+    if (etiquetas) {
+      foto.etiquetas = await this.buscarOCrearEtiquetas(etiquetas);
+    }
+
+    await this.fotosRepo.save(foto);
+    return this.findOne(id);
   }
 
   async remove(id: number): Promise<void> {

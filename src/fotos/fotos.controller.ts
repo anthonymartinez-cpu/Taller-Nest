@@ -11,43 +11,74 @@ import {
   Post,
   Query,
   DefaultValuePipe,
-  ParseFloatPipe,
+  ParseFloatPipe, 
 } from '@nestjs/common';
 import { FotosService } from './fotos.service.js';
 import type { Foto } from './entities/foto.entity.js';
 import { max } from 'rxjs';
+import { CreateFotoDto } from './dto/create-foto.dto.js';
+import { UpdateFotoDto } from './dto/update-foto.dto.js';
+import { QueryFotosDto } from './dto/query-fotos.dto.js';
+
 
 @Controller('fotos')
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
 
+  @Get()
+  findAll(@Query() filtro: QueryFotosDto) {
+    return this.fotosService.findAll(filtro);
+  }
   
-
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Foto> {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.findOne(id);
   }
 
+  /*@Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Foto> {
+    return this.fotosService.findOne(id);
+  }*/
+
+ /* @Post()
+  create(@Body() dto: CreateFotoDto) {
+    return this.fotosService.create(dto);
+  }*/
+
   @Post()
-  async create(@Body() datos: Partial<Foto>): Promise<Foto> {
+  async create(@Body() datos: CreateFotoDto) {
     return this.fotosService.create(datos);
   }
 
   @Patch(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateFotoDto,
+  ) {
+    return this.fotosService.update(id, dto);
+  }
+
+  /*@Patch(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() datos: Partial<Foto>,
   ): Promise<Foto> {
     return this.fotosService.update(id, datos);
+  }*/
+
+    @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.fotosService.remove(id);
   }
 
-  @Delete(':id')
+  /*@Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.fotosService.remove(id);
-  }
+  }*/
   // /api/fotos?min=3&max=5&1=foto&page=1&limit=5
-  @Get()
+  /*@Get()
   findAll(
     @Query('min', new DefaultValuePipe(0), ParseFloatPipe) min: number,
     @Query('max', new DefaultValuePipe(5), ParseFloatPipe) max: number,
@@ -58,6 +89,6 @@ export class FotosController {
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
 ){
   return this.fotosService.findAll({ min, max, q, page, limit});
-}
+}*/
 
 }
