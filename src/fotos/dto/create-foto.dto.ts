@@ -12,29 +12,29 @@ import {
 } from 'class-validator';
 
 export class CreateFotoDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
+  @IsString({ message: 'El título debe ser un texto' })
+  @IsNotEmpty({ message: 'El título es obligatorio' })
+  @MaxLength(100, { message: 'El título no puede superar los 100 caracteres' })
   titulo: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'La descripción debe ser un texto' })
   descripcion?: string;
 
-  @IsNumber()
-  @Min(0)
-  @Max(5)
+  @IsNumber({}, { message: 'La calificación debe ser un número' })
+  @Min(0, { message: 'La calificación mínima es 0' })
+  @Max(5, { message: 'La calificación máxima es 5' })
   calificacion: number;
 
-  @IsUrl()
+  @IsUrl({}, { message: 'La ruta debe ser una URL válida' })
   ruta: string;
 
   @IsOptional()
-  @IsInt()
+  @IsInt({ message: 'El albumId debe ser un número entero' })
   albumId?: number;
 
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
+  @IsArray({ message: 'Las etiquetas deben enviarse en un arreglo' })
+  @IsString({ each: true, message: 'Cada etiqueta debe ser un texto' })
   etiquetas?: string[];
 }
