@@ -1,4 +1,4 @@
-import {Column, Entity, OneToMany, PrimaryGeneratedColumn} 
+import {Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToOne}
 from 'typeorm';
 import {Foto} from '../../fotos/entities/foto.entity.js'
 
@@ -7,9 +7,9 @@ export class Album{
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({length: 80})
+   @Column({ unique: true })
     nombre: string;
 
-    @OneToMany(()=> Foto,(foto)=> foto.album)
+    @OneToMany(()=> Foto,(foto)=> foto.album, { onDelete: 'SET NULL' })
     fotos:Foto[]
 }
