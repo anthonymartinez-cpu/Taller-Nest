@@ -19,17 +19,19 @@ import { max } from 'rxjs';
 import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
 import { QueryFotosDto } from './dto/query-fotos.dto.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
+import { Public, Roles } from '../auth/decorators.js';
 
 
 @Controller('fotos')
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
-
+   @Public()
   @Get()
   findAll(@Query() filtro: QueryFotosDto) {
     return this.fotosService.findAll(filtro);
   }
-  
+  @Public()
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.findOne(id);
@@ -65,8 +67,10 @@ export class FotosController {
   ): Promise<Foto> {
     return this.fotosService.update(id, datos);
   }*/
-
-    @Delete(':id')
+  @Roles(Rol.ADMIN) // solo administradores
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.remove(id);
@@ -90,5 +94,4 @@ export class FotosController {
 ){
   return this.fotosService.findAll({ min, max, q, page, limit});
 }*/
-
 }

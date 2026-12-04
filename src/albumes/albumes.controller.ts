@@ -10,7 +10,9 @@ import { Delete } from '@nestjs/common';
 import { Body } from '@nestjs/common';
 import { HttpCode } from '@nestjs/common';
 import { HttpStatus } from '@nestjs/common';
+import { Public } from '../auth/decorators.js';
 
+@Public()
 @Controller('albumes')
 export class AlbumesController {
     constructor(private readonly albumesService: AlbumesService) {}
@@ -42,5 +44,4 @@ export class AlbumesController {
     remove(@Param('id', ParseIntPipe) id: number) {
     return this.albumesService.remove(id);
     }
-    
 }

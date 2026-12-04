@@ -5,6 +5,26 @@ import { Foto } from './fotos/entities/foto.entity.js';
 import { FotosModule } from './fotos/fotos.module.js';
 import { Etiqueta } from './fotos/entities/etiqueta.entity.js';
 import { Album } from './albumes/entities/album.entity.js';
+import bcrypt from 'bcryptjs';
+import { Repository } from 'typeorm';
+import { Rol, Usuario } from './usuarios/entities/usuario.entity.js';
+
+async function seedAdmin(usuariosRepo: Repository<Usuario>) {
+  const email = 'admin@album.com';
+  const existe = await usuariosRepo.findOne({ where: { email } });
+
+  if (!existe) {
+    const passwordHash = await bcrypt.hash('Admin12345', 10);
+    const admin = usuariosRepo.create({
+      nombre: 'Administrador',
+      email,
+      password: passwordHash,
+      rol: Rol.ADMIN,
+    });
+    await usuariosRepo.save(admin);
+  }
+}
+
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
