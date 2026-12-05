@@ -10,6 +10,6 @@ export class Album{
    @Column({ unique: true })
     nombre: string;
 
-    @OneToMany(()=> Foto,(foto)=> foto.album, { onDelete: 'SET NULL' })
+    @OneToMany(()=> Foto,(foto)=> foto.album)
     fotos:Foto[]
 }

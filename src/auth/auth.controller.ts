@@ -12,6 +12,7 @@ import { AuthService } from './auth.service.js';
 import { Public } from './decorators.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegistroDto } from './dto/registro.dto.js';
+import { UsuarioJwtPayload } from './usuario-actual.decorator.js';
 
 @Controller('auth')
 export class AuthController {

@@ -2,15 +2,16 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   JoinTable,
-  ManyToOne,
   ManyToMany,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Album } from '../../albumes/entities/album.entity.js';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 import { Etiqueta } from './etiqueta.entity.js';
-
 
 @Entity('fotos')
 export class Foto {
@@ -38,19 +39,23 @@ export class Foto {
   @UpdateDateColumn()
   actualizadoEn: Date;
 
-  //N:1 Muchas fotos pertenecen a un album
-  @ManyToOne(() => Album, (album) => album.fotos,{
-    onDelete: 'SET NULL',
+  @ManyToOne(() => Album, (album) => album.fotos, {
     nullable: true,
+    onDelete: 'SET NULL',
   })
-  album: Album | null;
+  @JoinColumn({ name: 'album_id' })
+  album?: Album | null;
 
-  //N:M Una foto tiene muchas etiquetas y viceversa 
-  @ManyToMany(()=> Etiqueta, (etiqueta)=> etiqueta.fotos)
+  // N:M Una foto tiene muchas etiquetas y viceversa
+  @ManyToMany(() => Etiqueta, (etiqueta) => etiqueta.fotos)
   @JoinTable({
     name: 'fotos_etiquetas',
-    joinColumn: {name: 'foto_id'},
-    inverseJoinColumn: { name: 'etiqueta_id'},
+    joinColumn: { name: 'foto_id' },
+    inverseJoinColumn: { name: 'etiqueta_id' },
   })
   etiquetas: Etiqueta[];
+
+  @ManyToOne(() => Usuario, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'usuario_id' })
+  usuario?: Usuario | null;
 }

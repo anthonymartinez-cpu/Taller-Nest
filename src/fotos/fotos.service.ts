@@ -1,11 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, ILike, Repository } from 'typeorm';
-import { Foto } from './entities/foto.entity.js';
+import { Between, ILike, In, Repository } from 'typeorm';
+import type { UsuarioJwtPayload } from '../auth/usuario-actual.decorator.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 import { CreateFotoDto } from './dto/create-foto.dto.js';
-import { Etiqueta } from './entities/etiqueta.entity.js'; // ajusta la ruta si tu carpeta tiene otro nombre
-import {In} from 'typeorm';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
+import { Etiqueta } from './entities/etiqueta.entity.js';
+import { Foto } from './entities/foto.entity.js';
 
 export interface FiltroFotos {
   min: number;
@@ -26,13 +31,17 @@ export class FotosService {
     private readonly etiquetasRepo: Repository<Etiqueta>,
   ) {}
 
-  async create({ albumId, etiquetas, ...datos }: CreateFotoDto) {
+  async create(
+    { albumId, etiquetas, ...datos }: CreateFotoDto,
+    usuarioId: number,
+  ) {
     const etiquetasResueltas = await this.buscarOCrearEtiquetas(etiquetas);
 
     const foto = this.fotosRepo.create({
       ...datos,
       album: albumId ? ({ id: albumId } as Foto['album']) : null,
       etiquetas: etiquetasResueltas,
+      usuario: { id: usuarioId } as Foto['usuario'],
     });
 
     const guardada = await this.fotosRepo.save(foto);
@@ -73,6 +82,7 @@ export class FotosService {
       relations: {
         album: true,
         etiquetas: true,
+        usuario: true,
       },
       order: {
         calificacion: direccionOrden,
@@ -81,20 +91,47 @@ export class FotosService {
       skip: (page - 1) * limit,
       take: limit,
     });
+
     return { data, total, page, limit };
   }
 
   async findOne(id: number): Promise<Foto> {
     const foto = await this.fotosRepo.findOne({
       where: { id },
-      relations: { album: true, etiquetas: true },
+      relations: {
+        album: true,
+        etiquetas: true,
+        usuario: true,
+      },
     });
     if (!foto) throw new NotFoundException(`Foto ${id} no encontrada`);
     return foto;
   }
 
- async update(id: number, { albumId, etiquetas, ...datos }: UpdateFotoDto) {
-    const foto = await this.findOne(id);
+  async update(
+    id: number,
+    { albumId, etiquetas, ...datos }: UpdateFotoDto,
+    usuario: UsuarioJwtPayload,
+  ) {
+    const foto = await this.fotosRepo.findOne({
+      where: { id },
+      relations: {
+        album: true,
+        etiquetas: true,
+        usuario: true,
+      },
+    });
+
+    if (!foto) {
+      throw new NotFoundException(`Foto ${id} no encontrada`);
+    }
+
+    const esAdmin = usuario.rol === Rol.ADMIN;
+    const esUsuario = foto.usuario?.id === usuario.sub;
+
+    if (!esUsuario && !esAdmin) {
+      throw new ForbiddenException('No tienes permiso para editar esta foto');
+    }
 
     Object.assign(foto, datos);
 
