@@ -1,22 +1,21 @@
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
-import { TypeOrmExceptionFilter } from './common/typeorm-exception.filter.js';
+import { configurarApp } from './app.setup.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.setGlobalPrefix('api');
+  configurarApp(app);
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true, // Elimina propiedades que no estén declaradas en el DTO
-      forbidNonWhitelisted: true, // Responde 400 si envían campos extra no permitidos
-      transform: true, // Transforma payloads y query params según los tipos/decoradores del DTO
-    }),
-  );
-  
-  app.useGlobalFilters(new TypeOrmExceptionFilter());
+  const config = new DocumentBuilder()
+    .setTitle('Álbum API')
+    .setDescription('API REST del álbum de fotos')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+
+  SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, config));
 
   await app.listen(process.env.PORT ?? 3000);
 }

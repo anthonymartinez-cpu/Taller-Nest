@@ -19,11 +19,13 @@ import { Rol } from '../usuarios/entities/usuario.entity.js';
 import { Public, Roles } from '../auth/decorators.js';
 import { UsuarioActual } from '../auth/usuario-actual.decorator.js';
 import type { UsuarioJwtPayload } from '../auth/usuario-actual.decorator.js';
+import { ApiTags } from '@nestjs/swagger';
 
 @Controller('fotos')
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
 
+  @ApiTags('albumes')
   @Public()
   @Get()
   findAll(@Query() filtro: QueryFotosDto) {
@@ -59,4 +61,6 @@ export class FotosController {
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.remove(id);
   }
+
+  
 }

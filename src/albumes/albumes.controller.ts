@@ -11,7 +11,9 @@ import { Body } from '@nestjs/common';
 import { HttpCode } from '@nestjs/common';
 import { HttpStatus } from '@nestjs/common';
 import { Public } from '../auth/decorators.js';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('albumes')
 @Public()
 @Controller('albumes')
 export class AlbumesController {

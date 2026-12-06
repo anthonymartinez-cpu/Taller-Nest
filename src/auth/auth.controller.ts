@@ -13,7 +13,7 @@ import { Public } from './decorators.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { UsuarioJwtPayload } from './usuario-actual.decorator.js';
-
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -21,6 +21,7 @@ export class AuthController {
     private readonly usuariosService: UsuariosService,
   ) {}
 
+  @ApiTags('auth')
   @Public()
   @Post('registro')
   registro(@Body() dto: RegistroDto) {
