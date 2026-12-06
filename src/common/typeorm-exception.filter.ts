@@ -13,6 +13,12 @@ export class TypeOrmExceptionFilter implements ExceptionFilter {
     error: QueryFailedError & { code?: string; detail?: string },
     host: ArgumentsHost,
   ) {
+    console.error('[TypeOrmExceptionFilter]', {
+      code: error.code,
+      message: error.message,
+      detail: error.detail,
+    });
+
     const res = host.switchToHttp().getResponse<Response>();
 
     const errores: Record<string, [number, string]> = {
@@ -28,7 +34,9 @@ export class TypeOrmExceptionFilter implements ExceptionFilter {
     res.status(statusCode).json({
       statusCode,
       message,
-      detalle: error.detail,
+      pgCode: error.code ?? null,
+      pgMessage: error.message,
+      detalle: error.detail ?? null,
     });
   }
 }
