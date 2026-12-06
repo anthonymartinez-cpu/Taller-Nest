@@ -1,7 +1,12 @@
+import path from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
+import { Foto } from '../fotos/entities/foto.entity.js';
+import { Etiqueta } from '../fotos/entities/etiqueta.entity.js';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 export function opcionesBD(env = process.env): DataSourceOptions {
   const produccion = env.NODE_ENV === 'production';
+  const rootDir = process.cwd();
 
   return {
     type: 'postgres',
@@ -14,8 +19,13 @@ export function opcionesBD(env = process.env): DataSourceOptions {
           password: env.DB_PASSWORD,
           database: env.DB_NAME,
         }),
-    entities: [new URL('../**/*.entity.js', import.meta.url).pathname],
-    migrations: [new URL('../migrations/*.js', import.meta.url).pathname],
+    entities: [
+      Foto,
+      Etiqueta,
+      Usuario,
+      path.resolve(rootDir, 'dist/**/*.entity.js'),
+    ],
+    migrations: [path.resolve(rootDir, 'dist/migrations/*.js')],
     synchronize: !produccion,
     migrationsRun: produccion,
   };
